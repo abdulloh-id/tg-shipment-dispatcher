@@ -1,0 +1,10 @@
+.vscode/
+.zed/
+.env
+*.session
+*.session-journal
+groups.sqlite
+__pycache__/
+*.pyc
+
+shipments.txt
