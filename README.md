@@ -69,10 +69,10 @@ For each group disabled by that error, the script asks Telegram whether you are 
 ## Dispatching
 
 ```
-poetry run python src/dispatch.py                          # send the next block, random 10-60 s between groups
+poetry run python src/dispatch.py                          # send the next block, random 10-30 s between groups
 poetry run python src/dispatch.py --random                 # send a random block instead
 poetry run python src/dispatch.py --block=2                # send block 2 (rotation is not changed)
-poetry run python src/dispatch.py --delay-min=30 --delay-max=120
+poetry run python src/dispatch.py --delay-min=10 --delay-max=60
 ```
 
 ### How it behaves
@@ -80,7 +80,7 @@ poetry run python src/dispatch.py --delay-min=30 --delay-max=120
 - **Run once, then exit.** There is no loop or scheduler. Run it by hand when you have a new load to post.
 - **One block per run.** Run 1 sends block 1, run 2 sends block 2, and so on, wrapping around. The position is stored in the `state` table of `groups.sqlite`.
 - **The rotation only advances if something was sent.** If the first group fails with a flood wait, the same block is tried again next run.
-- **Randomized delays.** Each pause between groups is a random value between `--delay-min` and `--delay-max` seconds (default 20-90). With 30 groups, a run takes about 25 minutes.
+- **Randomized delays.** Each pause between groups is a random value between `--delay-min` and `--delay-max` seconds (default 10-30).
 - **Shuffled order.** Groups are posted to in a different order each run.
 - **Flood wait stops the run.** If Telegram asks to slow down, the script exits instead of waiting and continuing.
 - **Ban errors need two strikes.** A `UserBannedInChannelError` counts as one strike per day. The group stays active at strike 1 (shown as `on (suspect 1/2)` in `list`) and is disabled when the error happens on 2 separate days. A successful send resets the strikes.

@@ -198,9 +198,9 @@ async def main(delay_min: int, delay_max: int, use_random: bool, forced: int | N
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Send the next block of shipments.txt once")
     ap.add_argument("--delay-min", type=int, default=10, metavar="S",
-                    help="minimum seconds between groups (default 20)")
-    ap.add_argument("--delay-max", type=int, default=60, metavar="S",
-                    help="maximum seconds between groups (default 90)")
+                    help="minimum seconds between groups (default 10)")
+    ap.add_argument("--delay-max", type=int, default=30, metavar="S",
+                    help="maximum seconds between groups (default 30)")
     ap.add_argument("--random", action="store_true",
                     help="pick a random block instead of the next one")
     ap.add_argument("--block", type=int, metavar="N",
