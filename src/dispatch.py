@@ -107,32 +107,42 @@ def set_last_block(db, index: int):
     db.commit()
 
 
-async def main(delay_min: int, delay_max: int, use_random: bool, forced: int | None):
+async def main(delay_min: int, delay_max: int, chunk: bool, use_random: bool, forced: int | None):
     if not SHIPMENT_FILE.exists():
         log(f"{SHIPMENT_FILE.name} not found")
         return
-    blocks = load_blocks()
-    if not blocks:
-        log(f"{SHIPMENT_FILE.name} is empty")
-        return
 
     db = get_db()
-    last = get_last_block(db)
 
-    # Pick the block
-    if forced is not None:
-        if not 1 <= forced <= len(blocks):
-            log(f"--block must be between 1 and {len(blocks)}")
+    if chunk:
+        blocks = load_blocks()
+        if not blocks:
+            log(f"{SHIPMENT_FILE.name} is empty")
             return
-        index = forced - 1
-    elif use_random:
-        index = random.randrange(len(blocks))
-    else:
-        index = (last + 1) % len(blocks)  # modulo also survives edits to the file
 
-    text = blocks[index]
+        last = get_last_block(db)
+        if forced is not None:
+            if not 1 <= forced <= len(blocks):
+                log(f"--block must be between 1 and {len(blocks)}")
+                return
+            index = forced - 1
+        elif use_random:
+            index = random.randrange(len(blocks))
+        else:
+            index = (last + 1) % len(blocks)  # modulo also survives edits to the file
+
+        text = blocks[index]
+        label = f"Chunk {index + 1} of {len(blocks)}"
+    else:
+        text = SHIPMENT_FILE.read_text(encoding="utf-8").strip()
+        if not text:
+            log(f"{SHIPMENT_FILE.name} is empty")
+            return
+        index = None
+        label = "Whole post"
+
     if len(text) > MAX_LEN:
-        log(f"Block {index + 1} is {len(text)} chars, over the {MAX_LEN} limit")
+        log(f"{label} is {len(text)} chars, over the {MAX_LEN} limit")
         return
 
     groups = list(
@@ -150,7 +160,7 @@ async def main(delay_min: int, delay_max: int, use_random: bool, forced: int | N
     async with get_client() as client:
         await client.get_dialogs()  # populate entity cache
         log(
-            f"Block {index + 1} of {len(blocks)} -> {len(groups)} groups, "
+            f"{label} -> {len(groups)} groups, "
             f"{delay_min}-{delay_max}s between each"
         )
 
@@ -185,8 +195,8 @@ async def main(delay_min: int, delay_max: int, use_random: bool, forced: int | N
             if i < len(groups) - 1:  # no pointless wait after the last group
                 await asyncio.sleep(random.uniform(delay_min, delay_max))
 
-    # Advance the rotation only if something was actually sent, and not for --block
-    if counts["sent"] and forced is None:
+    # Advance the rotation only in chunk mode, if something was sent, and not for --block
+    if chunk and counts["sent"] and forced is None:
         set_last_block(db, index)
 
     log(
@@ -201,16 +211,21 @@ if __name__ == "__main__":
                     help="minimum seconds between groups (default 10)")
     ap.add_argument("--delay-max", type=int, default=30, metavar="S",
                     help="maximum seconds between groups (default 30)")
+    ap.add_argument("--chunk", action="store_true",
+                    help="send one block per run (blocks split by dividers) instead of the whole file")
     ap.add_argument("--random", action="store_true",
                     help="pick a random block instead of the next one")
     ap.add_argument("--block", type=int, metavar="N",
                     help="send block N (1-based), rotation is left unchanged")
     args = ap.parse_args()
 
+    if (args.random or args.block is not None) and not args.chunk:
+        ap.error("--random and --block only work together with --chunk")
+
     if args.delay_min < 1 or args.delay_max < args.delay_min:
         raise SystemExit("Need 1 <= --delay-min <= --delay-max")
 
     try:
-        asyncio.run(main(args.delay_min, args.delay_max, args.random, args.block))
+        asyncio.run(main(args.delay_min, args.delay_max, args.chunk, args.random, args.block))
     except KeyboardInterrupt:
         log("Stopped by user")

@@ -69,10 +69,11 @@ For each group disabled by that error, the script asks Telegram whether you are 
 ## Dispatching
 
 ```
-poetry run python src/dispatch.py                          # send the next block, random 10-30 s between groups
-poetry run python src/dispatch.py --random                 # send a random block instead
-poetry run python src/dispatch.py --block=2                # send block 2 (rotation is not changed)
-poetry run python src/dispatch.py --delay-min=10 --delay-max=60
+poetry run python src/dispatch.py                          # send the whole shipments.txt as one post
+poetry run python src/dispatch.py --chunk                  # send the next block (one block per run, in rotation)
+poetry run python src/dispatch.py --chunk --random         # send a random block
+poetry run python src/dispatch.py --chunk --block=2        # send block 2 (rotation is not changed)
+poetry run python src/dispatch.py --delay-min=20 --delay-max=90   # custom pause between groups (default 10-30 s)
 ```
 
 ### How it behaves
