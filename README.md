@@ -124,3 +124,7 @@ Telegram's anti-spam system is aggressive towards user accounts that post the sa
 - After an account limit is lifted, start small: enable only a few groups, use long delays, and add more over a week or two.
 - Per-group bans and account-level limits are different things. Use `groups.py check` to tell them apart instead of re-enabling everything.
 - For a safer setup, post to your own channel or a bot that people subscribe to.
+
+## License
+
+MIT, see the `LICENSE` file.

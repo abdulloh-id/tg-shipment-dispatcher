@@ -5,6 +5,7 @@ description = "Telethon script that posts shipment announcements to Telegram gro
 authors = [
     {name = "Abdulloh Abdusamadov", email = "128278116+abdulloh-id@users.noreply.github.com"}
 ]
+license = {text = "MIT"}
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
